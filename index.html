@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos 提案書 ｜ AIフォーム営業ツール開発</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --paper:#EEF3FA;
+    --paper2:#E4ECFA;
+    --panel:#FFFFFF;
+    --ink:#16233F;
+    --ink-soft:#45557A;
+    --blue:#3B5BFF;
+    --amber:#FF8A3D;
+    --teal:#13B189;
+    --line:rgba(22,35,63,0.16);
+    --line-strong:rgba(22,35,63,0.34);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:'Noto Sans JP', sans-serif;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px;
+    line-height:1.8;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    color:var(--ink);
+    letter-spacing:0.02em;
+  }
+
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  a{color:inherit;}
+
+  .wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(238,243,250,0.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .nav-inner{
+    max-width:1100px;
+    margin:0 auto;
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .logo{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:900;
+    font-size:20px;
+    letter-spacing:0.06em;
+  }
+  .logo span{color:var(--blue);}
+  .nav-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+  }
+  @media (max-width:560px){ .nav-tag{display:none;} }
+
+  /* ---------- corner marks ---------- */
+  .blueprint{
+    position:relative;
+  }
+  .blueprint::before, .blueprint::after,
+  .blueprint .c2::before, .blueprint .c2::after{
+    content:"+";
+    position:absolute;
+    font-family:'JetBrains Mono', monospace;
+    font-size:16px;
+    color:var(--line-strong);
+  }
+  .blueprint::before{ top:14px; left:14px; }
+  .blueprint::after{ top:14px; right:14px; }
+  .blueprint .c2::before{ bottom:14px; left:14px; }
+  .blueprint .c2::after{ bottom:14px; right:14px; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:72px 0 60px;
+    position:relative;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--blue);
+    border:1px solid var(--blue);
+    padding:5px 12px;
+    border-radius:2px;
+    margin-bottom:24px;
+    background:rgba(59,91,255,0.06);
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:48px;
+    align-items:start;
+  }
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+  }
+  .hero h1{
+    font-size:clamp(28px,4vw,42px);
+    line-height:1.5;
+    font-weight:900;
+    margin-bottom:22px;
+  }
+  .hero h1 .hl{
+    background:linear-gradient(180deg, transparent 62%, rgba(255,138,61,0.45) 62%);
+  }
+  .hero p.lead{
+    font-size:15.5px;
+    color:var(--ink-soft);
+    max-width:520px;
+    margin-bottom:30px;
+  }
+  .cta-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--ink);
+    color:#fff;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:15px 28px;
+    border-radius:3px;
+    text-decoration:none;
+    border:1px solid var(--ink);
+    transition:all .2s ease;
+  }
+  .cta-btn:hover{ background:var(--amber); border-color:var(--amber); }
+  .cta-btn .arrow{ font-family:'JetBrains Mono', monospace; }
+
+  /* browser mock */
+  .mock{
+    background:var(--panel);
+    border:2px solid var(--ink);
+    border-radius:8px;
+    box-shadow:10px 10px 0 rgba(59,91,255,0.16);
+    overflow:hidden;
+  }
+  .mock-top{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:9px 12px;
+    border-bottom:1px solid var(--line-strong);
+    background:var(--paper2);
+  }
+  .mock-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-soft); opacity:0.35;}
+  .mock-url{
+    margin-left:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    background:#fff;
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    padding:3px 10px;
+    flex:1;
+  }
+  .mock-body{ padding:20px; position:relative;}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field .box{
+    height:30px;
+    border:1.5px solid var(--line-strong);
+    border-radius:3px;
+    background:#fbfcfe;
+    position:relative;
+  }
+  .field.textarea .box{height:52px;}
+  .field:nth-child(1) .box{ animation:fillPulse 6s infinite; animation-delay:0s;}
+  .field:nth-child(2) .box{ animation:fillPulse 6s infinite; animation-delay:1.2s;}
+  .field:nth-child(3) .box{ animation:fillPulse 6s infinite; animation-delay:2.4s;}
+  .field:nth-child(4) .box{ animation:fillPulse 6s infinite; animation-delay:3.6s;}
+  @keyframes fillPulse{
+    0%{ background:#fbfcfe; border-color:var(--line-strong);}
+    8%{ background:rgba(255,138,61,0.18); border-color:var(--amber);}
+    20%{ background:rgba(19,177,137,0.14); border-color:var(--teal);}
+    35%,100%{ background:#fbfcfe; border-color:var(--line-strong);}
+  }
+  .ai-tag{
+    position:absolute;
+    top:-10px;
+    right:20px;
+    background:var(--ink);
+    color:#fff;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    padding:4px 8px;
+    border-radius:2px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .ai-tag .cursor{
+    width:6px;height:11px;background:var(--amber);
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{opacity:0;} }
+
+  .title-block{
+    margin-top:20px;
+    border:1.5px solid var(--ink);
+    background:#fff;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    padding:14px 16px;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:6px 14px;
+  }
+  .title-block .k{ color:var(--ink-soft); }
+  .title-block .v{ color:var(--ink); font-weight:700; }
+
+  /* ---------- SECTION generic ---------- */
+  section{ padding:70px 0; }
+  .section-head{
+    margin-bottom:40px;
+    max-width:680px;
+  }
+  .section-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--blue);
+    letter-spacing:0.06em;
+    display:block;
+    margin-bottom:10px;
+  }
+  .section-head h2{
+    font-size:clamp(22px,3vw,30px);
+    font-weight:700;
+  }
+
+  /* understanding */
+  .understand{
+    background:var(--panel);
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+  }
+  .u-list{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0;
+  }
+  @media (max-width:760px){ .u-list{grid-template-columns:1fr;} }
+  .u-item{
+    padding:26px 28px;
+    border-bottom:1px dashed var(--line-strong);
+    position:relative;
+  }
+  .u-list .u-item:nth-child(odd){ border-right:1px dashed var(--line-strong); }
+  @media (max-width:760px){ .u-list .u-item:nth-child(odd){ border-right:none; } }
+  .u-item .num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--amber);
+    font-weight:700;
+    font-size:13px;
+    display:block;
+    margin-bottom:8px;
+  }
+  .u-item p{ font-size:14.5px; color:var(--ink-soft); }
+
+  /* value cards */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(250px,1fr));
+    gap:22px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    padding:26px 24px;
+    position:relative;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover{ transform:translateY(-4px); box-shadow:6px 6px 0 rgba(59,91,255,0.14); }
+  .card .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.05em;
+    margin-bottom:14px;
+    display:inline-block;
+    border:1px solid var(--line-strong);
+    padding:2px 8px;
+    border-radius:2px;
+  }
+  .icon-box{
+    width:46px;height:46px;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px dashed var(--line-strong);
+    border-radius:6px;
+    font-size:22px;
+    margin-bottom:16px;
+  }
+  .icon-box.b1{ color:var(--blue); }
+  .icon-box.b2{ color:var(--amber); }
+  .icon-box.b3{ color:var(--teal); }
+  .card h3{ font-size:17px; margin-bottom:10px; font-weight:700; }
+  .card p{ font-size:13.8px; color:var(--ink-soft); }
+
+  /* timeline */
+  .timeline{ position:relative; padding-left:36px; }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left:11px; top:6px; bottom:6px;
+    width:2px;
+    background:repeating-linear-gradient(var(--line-strong) 0 6px, transparent 6px 11px);
+  }
+  .t-item{ position:relative; padding-bottom:38px; }
+  .t-item:last-child{ padding-bottom:0; }
+  .t-item::before{
+    content:"";
+    position:absolute;
+    left:-36px; top:2px;
+    width:24px; height:24px;
+    background:var(--panel);
+    border:2px solid var(--ink);
+    border-radius:50%;
+  }
+  .t-item .step{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--blue);
+    margin-bottom:6px;
+    display:block;
+  }
+  .t-item h3{ font-size:16.5px; margin-bottom:6px; }
+  .t-item p{ font-size:13.8px; color:var(--ink-soft); max-width:560px; }
+  .t-total{
+    margin-top:20px;
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    background:var(--paper2);
+    border:1px solid var(--line-strong);
+    padding:8px 14px;
+    border-radius:3px;
+    color:var(--ink-soft);
+  }
+
+  /* closing */
+  .closing{
+    background:var(--ink);
+    color:#EEF3FA;
+    border-radius:10px;
+    padding:64px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .closing::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size:38px 38px;
+  }
+  .closing-inner{ position:relative; z-index:2; text-align:center; max-width:620px; margin:0 auto;}
+  .closing h2{
+    color:#fff;
+    font-size:clamp(22px,3.4vw,32px);
+    margin-bottom:18px;
+  }
+  .closing p{ color:#C9D2EA; font-size:14.5px; margin-bottom:32px; }
+  .closing .cta-btn{ background:var(--amber); border-color:var(--amber); color:var(--ink); }
+  .closing .cta-btn:hover{ background:#fff; border-color:#fff; }
+
+  footer{
+    padding:34px 0 50px;
+    text-align:center;
+  }
+  footer p{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-soft); }
+  footer .fname{ font-weight:700; color:var(--ink); }
+
+  @media (max-width:600px){
+    section{padding:50px 0;}
+    .closing{padding:46px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <div class="logo">KAIROS<span>.</span></div>
+    <div class="nav-tag">PROPOSAL DOCUMENT / AI FORM SALES TOOL</div>
+  </div>
+</header>
+
+<section class="hero blueprint">
+  <div class="c2"></div>
+  <div class="wrap">
+    <span class="eyebrow mono">KAIROS PROPOSAL — 設計提案書 No.01</span>
+    <div class="hero-grid">
+      <div>
+        <h1>問い合わせフォームを、<br><span class="hl">営業の自動ドア</span>にする。</h1>
+        <p class="lead">
+          フォームはサイトごとに構造が違う。だから、ただの自動入力では止まってしまう。
+          AIが項目を読み解き、一社ずつ言葉を選んで送信する——BtoB新規開拓のための
+          フォーム営業ツールを、Kairosがご提案します。
+        </p>
+        <a href="#closing" class="cta-btn">提案内容を見る <span class="arrow">→</span></a>
+
+        <div class="title-block">
+          <span class="k">PROJECT</span><span class="v">AIフォーム営業ツール開発</span>
+          <span class="k">CLIENT</span><span class="v">沖野耕基｜LLMO対策 様</span>
+          <span class="k">BUDGET</span><span class="v">¥50,000 〜 ¥100,000</span>
+          <span class="k">STATUS</span><span class="v" style="color:var(--amber)">PROPOSAL / 提案中</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="mock">
+          <div class="mock-top">
+            <div class="mock-dot"></div><div class="mock-dot"></div><div class="mock-dot"></div>
+            <div class="mock-url">contact.target-company.co.jp/inquiry</div>
+          </div>
+          <div class="mock-body">
+            <div class="ai-tag"><span class="cursor"></span>AI 自動入力中</div>
+            <div class="field">
+              <label>会社名 <span style="color:var(--amber)">*必須</span></label>
+              <div class="box"></div>
+            </div>
+            <div class="field">
+              <label>ご担当者名</label>
+              <div class="box"></div>
+            </div>
+            <div class="field">
+              <label>メールアドレス <span style="color:var(--amber)">*必須</span></label>
+              <div class="box"></div>
+            </div>
+            <div class="field textarea">
+              <label>お問い合わせ内容</label>
+              <div class="box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="understand">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag mono">02 — UNDERSTANDING</span>
+      <h2>ご依頼内容から、私たちはこう読み取りました。</h2>
+    </div>
+
+    <div class="understand">
+      <div class="u-list">
+        <div class="u-item">
+          <span class="num mono">A.</span>
+          <p>企業ごとに問い合わせフォームの構成（項目名・必須項目・確認画面の有無）が異なり、単純なテンプレート型の自動入力では対応しきれない。</p>
+        </div>
+        <div class="u-item">
+          <span class="num mono">B.</span>
+          <p>1件ずつ手作業でフォームへ入力・送信する作業が、BtoB新規開拓のボトルネックになっている。</p>
+        </div>
+        <div class="u-item">
+          <span class="num mono">C.</span>
+          <p>求められているのは一斉送信の"数"ではなく、AIが企業ごとに読み解き、丁寧に届ける"精度"のある営業。</p>
+        </div>
+        <div class="u-item">
+          <span class="num mono">D.</span>
+          <p>限られた予算内で確実に動くツールを、今回のスコープとして最短距離で形にする必要がある。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="value">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag mono">03 — WHAT WE PROVIDE</span>
+      <h2>Kairosが提供できること</h2>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <span class="tag">FIELD DETECT</span>
+        <div class="icon-box b1">▦</div>
+        <h3>フォーム構造の自動解析</h3>
+        <p>サイトごとに異なるHTML構造・項目名の違いを吸収し、入力欄・必須項目・確認画面の有無まで自動で判定します。</p>
+      </div>
+      <div class="card">
+        <span class="tag">AI COPY</span>
+        <div class="icon-box b2">✎</div>
+        <h3>一社ごとに最適化された文面生成</h3>
+        <p>企業名・業種などの情報をもとにAIが都度文章を生成。テンプレ感のない、読まれる営業メッセージを実現します。</p>
+      </div>
+      <div class="card">
+        <span class="tag">SEND CONTROL</span>
+        <div class="icon-box b3">✓</div>
+        <h3>送信精度と安全性の担保</h3>
+        <p>reCAPTCHAや確認画面の検知、誤送信防止のチェック機構を実装し、安定した送信フローを構築します。</p>
+      </div>
+      <div class="card">
+        <span class="tag">LIST OPS</span>
+        <div class="icon-box b1">☰</div>
+        <h3>リスト管理・進捗の可視化</h3>
+        <p>送信済み／未送信／エラーの状態を一覧で管理。再送信や条件抽出もしやすいシンプルな運用画面を用意します。</p>
+      </div>
+      <div class="card">
+        <span class="tag">SCALE READY</span>
+        <div class="icon-box b2">⤢</div>
+        <h3>拡張しやすい設計</h3>
+        <p>今回のスコープに閉じず、将来的なCRM連携・API化・件数拡張にも対応しやすい構成で納品します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag mono">04 — PROCESS</span>
+      <h2>進め方とスケジュールイメージ</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="t-item">
+        <span class="step mono">STEP 01 ｜ 〜3日</span>
+        <h3>ヒアリング・要件整理</h3>
+        <p>対象リストの規模、送信先フォームの傾向、必要な自動化範囲をすり合わせ、開発スコープを確定します。</p>
+      </div>
+      <div class="t-item">
+        <span class="step mono">STEP 02 ｜ 〜4日</span>
+        <h3>設計・技術検証</h3>
+        <p>フォーム解析ロジックとAI文面生成の設計を行い、実際の企業サイトを対象に動作検証を実施します。</p>
+      </div>
+      <div class="t-item">
+        <span class="step mono">STEP 03 ｜ 約1週間</span>
+        <h3>開発・実装</h3>
+        <p>自動入力エンジン、AI連携、送信管理機能を実装。進行中も要所で動作をご確認いただきます。</p>
+      </div>
+      <div class="t-item">
+        <span class="step mono">STEP 04 ｜ 〜3日</span>
+        <h3>テスト・調整</h3>
+        <p>実際のターゲットリストを用いてテスト送信を行い、精度・安全性・表示崩れの有無を確認します。</p>
+      </div>
+      <div class="t-item">
+        <span class="step mono">STEP 05 ｜ 納品後</span>
+        <h3>納品・運用サポート</h3>
+        <p>操作方法の共有とあわせて、初期運用でつまずきやすい点をフォローし、安定稼働まで伴走します。</p>
+      </div>
+    </div>
+
+    <span class="t-total">TOTAL ESTIMATE ≒ 2〜3 WEEKS（要件確定後）</span>
+  </div>
+</section>
+
+<section id="closing">
+  <div class="wrap">
+    <div class="closing blueprint">
+      <div class="c2"></div>
+      <div class="closing-inner">
+        <span class="eyebrow mono" style="border-color:var(--amber); color:var(--amber); background:rgba(255,138,61,0.1);">05 — NEXT ACTION</span>
+        <h2>この設計図を、一緒に完成させませんか？</h2>
+        <p>
+          予算・スコープの調整、必要であれば対象フォームのサンプル診断から始めることも可能です。
+          まずは沖野様の目指す営業フローを、詳しくお聞かせください。
+        </p>
+        <a href="#" class="cta-btn">Kairosに相談する <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>提案作成：<span class="fname">Kairos</span> — Web制作・システム開発チーム</p>
+  <p style="margin-top:6px;">本ページは沖野耕基｜LLMO対策 様のご依頼内容をもとに作成した提案資料です。</p>
+</footer>
+
+</body>
+</html>
